@@ -1,77 +1,91 @@
-# Ad_Data_Science_New
+# IQR-Based Outlier Detection
 
-## 📌 Overview
+## Project Overview
 
-This repository contains Data Science projects focused on data analysis, data cleaning, visualization, and practical data-driven problem solving using Python.
+This project uses the Interquartile Range (IQR) method to detect and remove outliers from the `rank` column of a dataset using Python and Pandas.
 
-## 🛠️ Technologies Used
+## Objective
+
+* Identify outliers in the dataset.
+* Calculate Q1, Q3, and IQR.
+* Determine the lower and upper limits.
+* Separate outliers from clean data.
+* Create a cleaned DataFrame without outliers.
+
+## Technologies Used
 
 * Python
 * Pandas
-* NumPy
-* Matplotlib
-* Seaborn
 * Jupyter Notebook
 
-## 📂 Project Included
+## Methodology
 
-### Data Importing and Basic Data Cleaning
+1. Select the `rank` column from the dataset.
 
-This project demonstrates the process of importing a dataset into Jupyter Notebook and performing basic data cleaning using Pandas.
+2. Calculate Q1 (25th percentile).
 
-**Dataset Used:** `trends.csv`
+3. Calculate Q3 (75th percentile).
 
-### Cleaning Tasks Performed
+4. Calculate IQR using the formula:
 
-* Imported the `trends.csv` dataset
-* Checked and handled missing values
-* Removed duplicate records
-* Corrected inconsistent text entries
-* Converted data types appropriately
-* Standardized column names
-* Checked data formatting
-* Verified the final cleaned dataset
-* Saved the cleaned dataset as `trends_cleaned.csv`
+   `IQR = Q3 - Q1`
 
-## 📊 Dataset Information
+5. Calculate the lower and upper limits:
 
-The dataset contains the following columns:
+   `Lower Limit = Q1 - 1.5 * IQR`
 
-* `location`
-* `year`
-* `category`
-* `rank`
-* `query`
+   `Upper Limit = Q3 + 1.5 * IQR`
 
-### Final Dataset
+6. Identify values below the lower limit or above the upper limit as outliers.
 
-* **Rows:** 26,945
-* **Columns:** 5
-* **Missing Values:** 0
-* **Duplicate Records:** 0
+7. Create a cleaned DataFrame by removing the outliers.
 
-## 🎯 Objectives
+## Python Code
 
-* Import and understand the dataset
-* Clean and prepare data for analysis
-* Handle missing and duplicate records
-* Standardize data formatting
-* Ensure correct data types
-* Prepare a clean dataset for further analysis
+```python
+columnname = 'rank'
 
-## 🚀 How to Run
+Q1 = df[columnname].quantile(0.25)
+Q3 = df[columnname].quantile(0.75)
 
-1. Clone this repository
-2. Install the required libraries
-3. Open the Jupyter Notebook
-4. Make sure `trends.csv` is available
-5. Run the notebook cells step by step
-6. The cleaned dataset will be generated as `trends_cleaned.csv`
+IQR = Q3 - Q1
 
-## 👨‍💻 Author
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
 
-**Shivam Behera**
+outliers = df[
+    (df[columnname] < lower) |
+    (df[columnname] > upper)
+]
 
-## 📌 Note
+clean_iqr = df[
+    (df[columnname] >= lower) &
+    (df[columnname] <= upper)
+]
 
-This project is created for learning, experimentation, and demonstrating basic Data Science and data-cleaning concepts using Python and Pandas.
+print(f"Cleaned DataFrame rows: {len(clean_iqr)}")
+print("Q1:", Q1)
+print("Q3:", Q3)
+print("IQR:", IQR)
+print("Lower Limit:", lower)
+print("Upper Limit:", upper)
+print("Outliers:")
+print(outliers)
+print(outliers[columnname])
+print("Number of outliers:", len(outliers))
+```
+
+## Output
+
+The program displays:
+
+* Q1 and Q3 values
+* IQR value
+* Lower and upper limits
+* Detected outliers
+* Number of outliers
+* Number of rows in the cleaned DataFrame
+
+## Conclusion
+
+The IQR method helps identify and remove extreme values from the `rank` column. The resulting `clean_iqr` DataFrame contains the records that fall within the calculated limits. This cleaned data can be used for further data analysis and preprocessing.
